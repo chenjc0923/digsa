@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyllabusMapper</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .connection-line { transition: all 0.3s ease; }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .pill:hover { transform: scale(1.05); }
+        .pill { transition: transform 0.15s ease; cursor: pointer; }
+        .week-row:hover { background-color: #f8fafc; }
+        .gap-pulse { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+        .slide-in { animation: slideIn 0.4s ease; }
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+        .overlay { animation: fadeOverlay 0.3s ease; }
+        @keyframes fadeOverlay { from { opacity: 0; } to { opacity: 1; } }
+        :focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; border-radius: 4px; }
+        .status-dot { width: 10px; height: 10px; border-radius: 50%; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/>
+                    </svg>
+                </div>
+                <h1 class="text-lg font-semibold text-gray-900">SyllabusMapper</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <select id="coursePicker" class="text-sm border border-gray-300 rounded-lg px-3 py-2 bg-white text-gray-700 focus:ring-2 focus:ring-indigo-500" aria-label="Select course">
+                    <option>CS 301 — Intro to Data Science</option>
+                    <option>CS 210 — Algorithms</option>
+                    <option>STAT 200 — Applied Statistics</option>
+                </select>
+                <button onclick="openAIPanel()" class="inline-flex items-center gap-2 bg-indigo-600 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" aria-label="Run AI alignment check">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    Check Alignment
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Summary Bar -->
+    <div class="bg-white border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center gap-6 text-sm">
+            <div class="flex items-center gap-2">
+                <span class="status-dot bg-emerald-500"></span>
+                <span class="text-gray-600"><strong class="text-gray-900">5</strong> Learning Outcomes</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="status-dot bg-blue-500"></span>
+                <span class="text-gray-600"><strong class="text-gray-900">4</strong> Assessments</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="status-dot bg-amber-500"></span>
+                <span class="text-gray-600"><strong class="text-gray-900">2</strong> Alignment Gaps</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="status-dot bg-purple-500"></span>
+                <span class="text-gray-600"><strong class="text-gray-900">14</strong> Weeks</span>
+            </div>
+            <div class="ml-auto text-gray-400 text-xs">Last AI check: 2 hours ago</div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+
+        <!-- Outcomes & Assessments Reference -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+            <!-- Learning Outcomes -->
+            <div class="bg-white rounded-xl border border-gray-200 p-4">
+                <h2 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-3 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    Learning Outcomes
+                </h2>
+                <div class="flex flex-wrap gap-2">
+                    <span class="pill inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-50 text-emerald-700 text-xs font-medium rounded-full border border-emerald-200" tabindex="0">
+                        <span class="font-bold">LO1</span> Apply exploratory data analysis
+                    </span>
+                    <span class="pill inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-50 text-emerald-700 text-xs font-medium rounded-full border border-emerald-200" tabindex="0">
+                        <span class="font-bold">LO2</span> Build supervised ML models
+                    </span>
+                    <span class="pill inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-50 text-emerald-700 text-xs font-medium rounded-full border border-emerald-200" tabindex="0">
+                        <span class="font-bold">LO3</span> Evaluate model performance
+                    </span>
+                    <span class="pill inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-50 text-emerald-700 text-xs font-medium rounded-full border border-emerald-200" tabindex="0">
+                        <span class="font-bold">LO4</span> Communicate findings visually
+                    </span>
+                    <span class="pill inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-50 text-emerald-700 text-xs font-medium rounded-full border border-emerald-200" tabindex="0">
+                        <span class="font-bold">LO5</span> Apply ethical data practices
+                    </span>
+                </div>
+            </div>
+            <!-- Assessments -->
+            <div class="bg-white rounded-xl border border-gray-200 p-4">
+                <h2 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-3 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                    Assessments
+                </h2>
+                <div class="flex flex-wrap gap-2">
+                    <span class="pill inline-flex items-center gap-1 px-3 py-1.5 bg-blue-50 text-blue-700 text-xs font-medium rounded-full border border-blue-200" tabindex="0">
+                        <span class="font-bold">A1</span> EDA Report (20%)
+                    </span>
+                    <span class="pill inline-flex items-center gap-1 px-3 py-1.5 bg-blue-50 text-blue-700 text-xs font-medium rounded-full border border-blue-200" tabindex="0">
+                        <span class="font-bold">A2</span> ML Pipeline Project (30%)
+                    </span>
+                    <span class="pill inline-flex items-center gap-1 px-3 py-1.5 bg-blue-50 text-blue-700 text-xs font-medium rounded-full border border-blue-200" tabindex="0">
+                        <span class="font-bold">A3</span> Midterm Exam (20%)
+                    </span>
+                    <span class="pill inline-flex items-center gap-1 px-3 py-1.5 bg-blue-50 text-blue-700 text-xs font-medium rounded-full border border-blue-200" tabindex="0">
+                        <span class="font-bold">A4</span> Final Presentation (30%)
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weekly Mapping Table -->
+        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+                <h2 class="text-base font-semibold text-gray-900">Weekly Alignment Map</h2>
+                <div class="flex items-center gap-2 text-xs text-gray-500">
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Aligned</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Partial</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-500"></span>Gap</span>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm" role="grid" aria-label="Weekly syllabus alignment map">
+                    <thead>
+                        <tr class="bg-gray-50 text-left">
+                            <th class="px-5 py-3 font-medium text-gray-600 w-16">Week</th>
+                            <th class="px-5 py-3 font-medium text-gray-600">Topic</th>
+                            <th class="px-5 py-3 font-medium text-gray-600">Outcomes</th>
+                            <th class="px-5 py-3 font-medium text-gray-600">Assessments</th>
+                            <th class="px-5 py-3 font-medium text-gray-600 w-24 text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="weeklyTable">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- AI Analysis Slide-Over Panel -->
+    <div id="aiOverlay" class="fixed inset-0 bg-black bg-opacity-30 z-50 hidden overlay" onclick="closeAIPanel()"></div>
+    <aside id="aiPanel" class="fixed top-0 right-0 h-full w-full max-w-lg bg-white shadow-2xl z-50 hidden slide-in overflow-y-auto" role="dialog" aria-label="AI Alignment Analysis">
+        <div class="p-6">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 bg-indigo-100 rounded-lg flex items-center justify-center">
+                        <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </div>
+                    <h2 class="text-lg font-semibold text-gray-900">AI Alignment Report</h2>
+                </div>
+                <button onclick="closeAIPanel()" class="p-2 hover:bg-gray-100 rounded-lg transition-colors" aria-label="Close panel">
+                    <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Overall Score -->
+            <div class="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-xl p-5 mb-6 border border-indigo-100">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600 mb-1">Overall Constructive Alignment</p>
+                        <p class="text-3xl font-bold text-indigo-700">78%</p>
+                    </div>
+                    <div class="w-16 h-16 rounded-full border-4 border-indigo-200 flex items-center justify-center">
+                        <svg class="w-8 h-8 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500 mt-2">2 gaps detected · 1 critical · 1 minor</p>
+            </div>
+
+            <!-- Critical Gap -->
+            <div class="mb-4">
+                <h3 class="text-sm font-semibold text-red-700 uppercase tracking-wide mb-3 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-red-500 gap-pulse"></span>
+                    Critical Gap
+                </h3>
+                <div class="bg-red-50 border border-red-200 rounded-lg p-4 fade-in">
+                    <p class="font-medium text-red-800 text-sm mb-2">LO5 (Ethical Data Practices) — Never Assessed</p>
+                    <p class="text-sm text-red-700 mb-3">Learning outcome LO5 is taught in Weeks 13–14 but no assessment directly measures students' ability to apply ethical reasoning to data science scenarios.</p>
+                    <div class="bg-white rounded-lg p-3 border border-red-100">
+                        <p class="text-xs font-semibold text-gray-700 mb-1">💡 AI Suggestion</p>
+                        <p class="text-xs text-gray-600">Add an ethics case-study component (10–15%) to the Final Presentation (A4), or create a standalone reflection assignment in Week 14.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Minor Gap -->
+            <div class="mb-4">
+                <h3 class="text-sm font-semibold text-amber-700 uppercase tracking-wide mb-3 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    Minor Gap
+                </h3>
+                <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 fade-in">
+                    <p class="font-medium text-amber-800 text-sm mb-2">LO4 (Visual Communication) — Under-assessed</p>
+                    <p class="text-sm text-amber-700 mb-3">LO4 is covered in Weeks 4 and 12 but only assessed indirectly through the final presentation. No formative feedback opportunity exists before Week 14.</p>
+                    <div class="bg-white rounded-lg p-3 border border-amber-100">
+                        <p class="text-xs font-semibold text-gray-700 mb-1">💡 AI Suggestion</p>
+                        <p class="text-xs text-gray-600">Add a peer-reviewed visualization exercise in Week 5 as a low-stakes formative check on data storytelling skills.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Strengths -->
+            <div class="mb-4">
+                <h3 class="text-sm font-semibold text-emerald-700 uppercase tracking-wide mb-3 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    Well Aligned
+                </h3>
+                <div class="space-y-2">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 flex items-start gap-3 fade-in">
+                        <svg class="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        <p class="text-sm text-emerald-800"><strong>LO1</strong> — Covered in Weeks 2–4, assessed by A1 (EDA Report) and A3 (Midterm).</p>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 flex items-start gap-3 fade-in">
+                        <svg class="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        <p class="text-sm text-emerald-800"><strong>LO2</strong> — Covered in Weeks 6–9, assessed by A2 (ML Pipeline Project).</p>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 flex items-start gap-3 fade-in">
+                        <svg class="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        <p class="text-sm text-emerald-800"><strong>LO3</strong> — Covered in Weeks 10–11, assessed by A2 and A4.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bloom's Taxonomy Note -->
+            <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 mt-6">
+                <p class="text-xs font-semibold text-gray-700 mb-1">📊 Bloom's Taxonomy Distribution</p>
+                <p class="text-xs text-gray-600 mb-3">Your assessments skew toward upper levels (Analyze, Evaluate) — consider adding a "Remember/Understand" formative quiz in Weeks 1–3 for scaffolding.</p>
+                <div class="flex gap-1 h-4 rounded-full overflow-hidden">
+                    <div class="bg-violet-300 w-2/12" title="Remember"></div>
+                    <div class="bg-violet-400 w-2/12" title="Understand"></div>
+                    <div class="bg-indigo-400 w-3/12" title="Apply"></div>
+                    <div class="bg-indigo-500 w-3/12" title="Analyze"></div>
+                    <div class="bg-indigo-600 w-1/12" title="Evaluate"></div>
+                    <div class="bg-indigo-800 w-1/12" title="Create"></div>
+                </div>
+                <div class="flex justify-between text-xs text-gray-400 mt-1">
+                    <span>Remember</span>
+                    <span>Create</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Week Detail Modal -->
+    <div id="weekModal" class="fixed inset-0 bg-black bg-opacity-40 z-50 hidden flex items-center justify-center p-4 overlay" onclick="closeWeekModal(event)">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 fade-in" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="modalTitle" class="text-lg font-semibold text-gray-900">Week 2</h3>
+                <button onclick="closeWeekModal()" class="p-1 hover:bg-gray-100 rounded-lg" aria-label="Close">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div id="modalContent" class="space-y-4"></div>
+            <div class="mt-5 pt-4 border-t border-gray-100 flex justify-end gap-2">
+                <button onclick="closeWeekModal()" class="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">Cancel</button>
+                <button class="px-4 py-2 text-sm bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 transition-colors">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const weeks = [
+            { week: 1, topic: "Introduction & Course Overview", outcomes: ["LO1"], assessments: [], status: "partial", note: "No assessment linked" },
+            { week: 2, topic: "Data Wrangling with Pandas", outcomes: ["LO1"], assessments: ["A1"], status: "aligned" },
+            { week: 3, topic: "Exploratory Data Analysis", outcomes: ["LO1", "LO4"], assessments: ["A1"], status: "aligned" },
+            { week: 4, topic: "Data Visualization & Storytelling", outcomes: ["LO4"], assessments: ["A1"], status: "aligned" },
+            { week: 5, topic: "Statistical Foundations", outcomes: ["LO1", "LO3"], assessments: ["A3"], status: "aligned" },
+            { week: 6, topic: "Intro to Machine Learning", outcomes: ["LO2"], assessments: ["A2"], status: "aligned" },
+            { week: 7, topic: "Regression Models", outcomes: ["LO2", "LO3"], assessments: ["A2", "A3"], status: "aligned" },
+            { week: 8, topic: "Classification Models", outcomes: ["LO2"], assessments: ["A2"], status: "aligned" },
+            { week: 9, topic: "Midterm Review & Exam", outcomes: ["LO1", "LO2", "LO3"], assessments: ["A3"], status: "aligned" },
+            { week: 10, topic: "Model Evaluation & Validation", outcomes: ["LO3"], assessments: ["A2", "A4"], status: "aligned" },
+            { week: 11, topic: "Ensemble Methods", outcomes: ["LO2", "LO3"], assessments: ["A2"], status: "aligned" },
+            { week: 12, topic: "Unsupervised Learning & Clustering", outcomes: ["LO2", "LO4"], assessments: ["A4"], status: "partial", note: "LO4 not formally assessed until final" },
+            { week: 13, topic: "Ethics in Data Science", outcomes: ["LO5"], assessments: [], status: "gap", note: "LO5 never assessed" },
+            { week: 14, topic: "Final Presentations", outcomes: ["LO4", "LO5"], assessments: ["A4"], status: "gap", note: "LO5 not directly measured by A4" },
+        ];
+
+        function getStatusBadge(status) {
+            if (status === "aligned") return `<span class="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 text-emerald-700 text-xs font-medium rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Aligned</span>`;
+            if (status === "partial") return `<span class="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-700 text-xs font-medium rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Partial</span>`;
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-1 bg-red-50 text-red-700 text-xs font-medium rounded-full gap-pulse"><span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>Gap</span>`;
+        }
+
+        function getOutcomePills(outcomes) {
+            return outcomes.map(o => `<span class="pill inline-block px-2 py-0.5 bg-emerald-50 text-emerald-700 text-xs font-medium rounded border border-emerald-200">${o}</span>`).join(' ');
+        }
+
+        function getAssessmentPills(assessments) {
+            if (assessments.length === 0) return `<span class="text-xs text-gray-400 italic">None linked</span>`;
+            return assessments.map(a => `<span class="pill inline-block px-2 py-0.5 bg-blue-50 text-blue-700 text-xs font-medium rounded border border-blue-200">${a}</span>`).join(' ');
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('weeklyTable');
+            tbody.innerHTML = weeks.map(w => `
+                <tr class="week-row border-t border-gray-100 cursor-pointer" onclick="openWeekModal(${w.week - 1})" tabindex="0" role="row" aria-label="Week ${w.week}: ${w.topic}">
+                    <td class="px-5 py-3.5">
+                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gray-100 text-gray-700 text-sm font-semibold">${w.week}</span>
+                    </td>
+                    <td class="px-5 py-3.5">
+                        <p class="font-medium text-gray-900 text-sm">${w.topic}</p>
+                        ${w.note ? `<p class="text-xs text-gray-400 mt-0.5">${w.note}</p>` : ''}
+                    </td>
+                    <td class="px-5 py-3.5">
+                        <div class="flex flex-wrap gap-1">${getOutcomePills(w.outcomes)}</div>
+                    </td>
+                    <td class="px-5 py-3.5">
+                        <div class="flex flex-wrap gap-1">${getAssessmentPills(w.assessments)}</div>
+                    </td>
+                    <td class="px-5 py-3.5 text-center">${getStatusBadge(w.status)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function openWeekModal(index) {
+            const w = weeks[index];
+            document.getElementById('modalTitle').textContent = `Week ${w.week} — ${w.topic}`;
+            document.getElementById('modalContent').innerHTML = `
+                <div>
+                    <label class="block text-xs font-medium text-gray-500 mb-1.5">Topic</label>
+                    <input type="text" value="${w.topic}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-500 mb-1.5">Linked Outcomes</label>
+                    <div class="flex flex-wrap gap-2">
+                        ${["LO1","LO2","LO3","LO4","LO5"].map(lo => `
+                            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer border transition-colors ${w.outcomes.includes(lo) ? 'bg-emerald-100 border-emerald-300 text-emerald-800' : 'bg-gray-50 border-gray-200 text-gray-500 hover:bg-gray-100'}">
+                                <input type="checkbox" class="sr-only" ${w.outcomes.includes(lo) ? 'checked' : ''} />
+                                ${lo}
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-500 mb-1.5">Linked Assessments</label>
+                    <div class="flex flex-wrap gap-2">
+                        ${["A1","A2","A3","A4"].map(a => `
+                            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer border transition-colors ${w.assessments.includes(a) ? 'bg-blue-100 border-blue-300 text-blue-800' : 'bg-gray-50 border-gray-200 text-gray-500 hover:bg-gray-100'}">
+                                <input type="checkbox" class="sr-only" ${w.assessments.includes(a) ? 'checked' : ''} />
+                                ${a}
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+                ${w.note ? `<div class="flex items-start gap-2 p-3 bg-amber-50 rounded-lg border border-amber-200"><svg class="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg><p class="text-xs text-amber-800">${w.note}</p></div>` : ''}
+            `;
+            document.getElementById('weekModal').classList.remove('hidden');
+        }
+
+        function closeWeekModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('weekModal').classList.add('hidden');
+        }
+
+        function openAIPanel() {
+            document.getElementById('aiPanel').classList.remove('hidden');
+            document.getElementById('aiOverlay').classList.remove('hidden');
+        }
+
+        function closeAIPanel() {
+            document.getElementById('aiPanel').classList.add('hidden');
+            document.getElementById('aiOverlay').classList.add('hidden');
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeAIPanel();
+                document.getElementById('weekModal').classList.add('hidden');
+            }
+        });
+
+        renderTable();
+    </script>
+</body>
+</html>
