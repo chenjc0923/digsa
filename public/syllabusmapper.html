@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyllabusMapper — AI Curriculum Alignment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .gap-pulse { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+        .slide-in { animation: slideIn 0.4s ease; }
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+        .overlay { animation: fadeOverlay 0.3s ease; }
+        @keyframes fadeOverlay { from { opacity: 0; } to { opacity: 1; } }
+        :focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; border-radius: 4px; }
+        .status-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .spin { animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-semibold text-gray-900">SyllabusMapper</h1>
+                    <p class="text-xs text-gray-400 -mt-0.5">AI curriculum alignment</p>
+                </div>
+            </div>
+            <button id="checkBtn" class="inline-flex items-center gap-2 bg-indigo-600 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed">
+                <svg id="checkIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                <span id="checkBtnText">Check Alignment</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- Course name -->
+        <div class="bg-white rounded-xl border border-gray-200 p-4">
+            <label for="courseName" class="block text-xs font-medium text-gray-500 mb-1.5 uppercase tracking-wide">Course</label>
+            <input id="courseName" type="text" value="CS 301 — Intro to Data Science"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+        </div>
+
+        <!-- Editable input grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+            <!-- Learning Outcomes -->
+            <section class="bg-white rounded-xl border border-gray-200 p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-semibold text-gray-700 uppercase tracking-wide flex items-center gap-2">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        Learning Outcomes
+                    </h2>
+                    <button data-add="outcomes" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">+ Add</button>
+                </div>
+                <div id="outcomesRows" class="space-y-2"></div>
+            </section>
+
+            <!-- Assessments -->
+            <section class="bg-white rounded-xl border border-gray-200 p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-semibold text-gray-700 uppercase tracking-wide flex items-center gap-2">
+                        <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                        Assessments
+                    </h2>
+                    <button data-add="assessments" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">+ Add</button>
+                </div>
+                <div id="assessmentsRows" class="space-y-2"></div>
+            </section>
+        </div>
+
+        <!-- Weekly Topics -->
+        <section class="bg-white rounded-xl border border-gray-200 p-4">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-semibold text-gray-700 uppercase tracking-wide flex items-center gap-2">
+                    <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    Weekly Topics
+                </h2>
+                <button data-add="topics" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">+ Add</button>
+            </div>
+            <div id="topicsRows" class="space-y-2"></div>
+        </section>
+
+        <!-- Error banner -->
+        <div id="errorBanner" class="hidden bg-red-50 border border-red-200 rounded-xl p-4 fade-in" role="alert">
+            <div class="flex items-start gap-3">
+                <svg class="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
+                <div>
+                    <p class="text-sm font-semibold text-red-800">Something went wrong</p>
+                    <p id="errorText" class="text-sm text-red-700 mt-0.5"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading state -->
+        <div id="loadingState" class="hidden bg-white rounded-xl border border-gray-200 p-10 text-center fade-in">
+            <svg class="spin w-8 h-8 text-indigo-600 mx-auto mb-4" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+            <p id="loadingText" class="text-sm font-medium text-gray-700">Building alignment matrix…</p>
+            <p class="text-xs text-gray-400 mt-1">This runs two AI passes and may take up to a minute.</p>
+        </div>
+
+        <!-- Results: alignment matrix -->
+        <section id="matrixSection" class="hidden bg-white rounded-xl border border-gray-200 overflow-hidden fade-in">
+            <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between flex-wrap gap-2">
+                <h2 class="text-base font-semibold text-gray-900">Alignment Matrix</h2>
+                <div class="flex items-center gap-3 text-xs text-gray-500">
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Strong</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Partial</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-gray-200"></span>None</span>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm" id="matrixTable"></table>
+            </div>
+            <div class="px-5 py-3 border-t border-gray-100 flex justify-end">
+                <button id="openReportBtn" class="inline-flex items-center gap-2 text-sm font-medium text-indigo-600 hover:text-indigo-800">
+                    View AI Alignment Report →
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- AI Analysis Slide-Over Panel -->
+    <div id="aiOverlay" class="fixed inset-0 bg-black bg-opacity-30 z-50 hidden overlay"></div>
+    <aside id="aiPanel" class="fixed top-0 right-0 h-full w-full max-w-lg bg-white shadow-2xl z-50 hidden slide-in overflow-y-auto" role="dialog" aria-label="AI Alignment Analysis">
+        <div class="p-6">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 bg-indigo-100 rounded-lg flex items-center justify-center">
+                        <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </div>
+                    <h2 class="text-lg font-semibold text-gray-900">AI Alignment Report</h2>
+                </div>
+                <button id="closePanelBtn" class="p-2 hover:bg-gray-100 rounded-lg transition-colors" aria-label="Close panel">
+                    <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div id="reportBody" class="space-y-6"></div>
+        </div>
+    </aside>
+
+    <script src="/syllabusmapper.js"></script>
+</body>
+</html>
+
+
+

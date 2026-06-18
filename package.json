@@ -1,0 +1,19 @@
+{
+  "name": "syllabusmapper",
+  "version": "1.0.0",
+  "description": "AI-powered curriculum alignment tool that maps learning outcomes to weekly topics and assessments and flags constructive-alignment gaps.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  },
+  "license": "MIT"
+}
